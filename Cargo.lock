@@ -46,7 +46,7 @@ dependencies = [
 [[package]]
 name = "paperside-runtime"
 version = "0.5.0"
-source = "git+https://github.com/andreyantipov/paperside?rev=ec3e56db8678a62eaeca0dc6e6412f2702610bbb#ec3e56db8678a62eaeca0dc6e6412f2702610bbb"
+source = "git+https://github.com/andreyantipov/paperside?tag=0.5.0#3e903e72bfbe51667904414c9c37b09ad6bfd0ad"
 dependencies = [
  "paperside-sdk",
  "paperside-ui",
@@ -57,7 +57,7 @@ dependencies = [
 [[package]]
 name = "paperside-sdk"
 version = "0.5.0"
-source = "git+https://github.com/andreyantipov/paperside?rev=ec3e56db8678a62eaeca0dc6e6412f2702610bbb#ec3e56db8678a62eaeca0dc6e6412f2702610bbb"
+source = "git+https://github.com/andreyantipov/paperside?tag=0.5.0#3e903e72bfbe51667904414c9c37b09ad6bfd0ad"
 dependencies = [
  "paperside-ui",
 ]
@@ -65,7 +65,7 @@ dependencies = [
 [[package]]
 name = "paperside-ui"
 version = "0.5.0"
-source = "git+https://github.com/andreyantipov/paperside?rev=ec3e56db8678a62eaeca0dc6e6412f2702610bbb#ec3e56db8678a62eaeca0dc6e6412f2702610bbb"
+source = "git+https://github.com/andreyantipov/paperside?tag=0.5.0#3e903e72bfbe51667904414c9c37b09ad6bfd0ad"
 dependencies = [
  "serde_json",
 ]
