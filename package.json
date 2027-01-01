@@ -1,0 +1,17 @@
+{
+  "name": "paperside-apps",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/main.ts build",
+    "check": "node tools/main.ts check",
+    "fix": "node tools/main.ts fix"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "4.2.3",
+    "@types/node": "26.6.12",
+    "effect": "4.2.3",
+    "typescript": "7.1.2"
+  },
+  "packageManager": "pnpm@12.9.0"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "notes",
+  "name": "Notes",
+  "summary": "Notes and lists from your iPhone. Check them off on Picco.",
+  "actions": ["Latest"],
+  "texts": true
+}

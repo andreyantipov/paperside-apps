@@ -1,0 +1,8 @@
+{
+  "printWidth": 120,
+  "semi": false,
+  "singleQuote": false,
+  "trailingComma": "none",
+  "arrowParens": "always",
+  "ignorePatterns": ["build", "target", "pnpm-lock.yaml"]
+}

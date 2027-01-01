@@ -1,0 +1,3 @@
+# An app has 1 MB of memory on Picco. Without this its stack alone would take it all.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=-zstack-size=65536"]
