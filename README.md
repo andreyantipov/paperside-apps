@@ -3,9 +3,10 @@
 Apps for [Paperside](https://github.com/andreyantipov/paperside), the firmware for BOOX Picco. The iPhone app lists them
 under Apps and brings them to Picco. They are released here, apart from the firmware.
 
-| App                 | What it does                                                         |
-| ------------------- | -------------------------------------------------------------------- |
-| [Notes](apps/notes) | Notes and lists from the iPhone, whose boxes can be checked on Picco |
+| App                       | What it does                                                    |
+| ------------------------- | --------------------------------------------------------------- |
+| [Notes](apps/notes)       | Notes and lists, written on Picco. The iPhone keeps a copy      |
+| [Calendar](apps/calendar) | A month, and what is planned for each day. Its icon shows today |
 
 ## An app
 
@@ -13,7 +14,10 @@ under Apps and brings them to Picco. They are released here, apart from the firm
   `paperside-ui`. Both come from the repository of Paperside, by the tag of a release.
 - It is built to one `.wasm` file. `app.json` and `icon.txt` are in a section of that file, so nothing else belongs to it.
 - It sees the files of its own folder and nothing else: no network, no books and no settings. With `"texts": true` the
-  iPhone shares its `.txt` files and keeps both sides the same.
+  iPhone keeps a copy of its `.txt` files, to read them there and to bring them back to a new card.
+- It looks like every other app: `Window` with the step back, a title and one action, `Rows` for a list, `Options` for a
+  long touch. They come from `paperside-ui`, and so do the gestures.
+- `System::ask` opens the keyboard of Picco, and `Input::Typed` says that `System::typed` has the text.
 
 `app.json`:
 
@@ -23,7 +27,8 @@ under Apps and brings them to Picco. They are released here, apart from the firm
 | `name`    | Under its icon, at most 12 letters                                            |
 | `summary` | One sentence for the list on the iPhone                                       |
 | `actions` | At most three words for its menu on the desktop, which start it with `Action` |
-| `texts`   | Whether the iPhone shares its texts                                           |
+| `texts`   | Whether the iPhone keeps a copy of its texts                                  |
+| `today`   | Whether its icon is the day of today, as on a calendar                        |
 
 The version is the one in `Cargo.toml`.
 

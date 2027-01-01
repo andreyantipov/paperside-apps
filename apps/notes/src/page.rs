@@ -2,16 +2,31 @@
 //! only its page is drawn.
 
 use std::cell::{Cell, RefCell};
+use std::ops::Range;
 
 use paperside_sdk::ui::canvas::{Canvas, Font, Rect, Style};
-use paperside_sdk::ui::input::check::Check;
+use paperside_sdk::ui::collection::options::{Deed, Options};
+use paperside_sdk::ui::input::{button::Button, check::Check};
 use paperside_sdk::ui::layout::flow;
+use paperside_sdk::ui::navigation::window::Label;
 use paperside_sdk::ui::tokens::{sizes, spacing};
 
-use crate::note::{self, Line};
+use crate::note::{self, Kind, Line};
 
-/// A touch on the number of the page. Any other is the place of a box in the note, which is never 0.
-const NUMBER: usize = 0;
+/// What a touch means. The lines follow, each with two: its box, and its words.
+const ADD_TEXT: usize = 0;
+const ADD_TODO: usize = 1;
+const LINE: usize = 2;
+
+/// What a touch on a note is about.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Touched {
+    AddText,
+    AddTodo,
+    /// The line with this number.
+    Box(usize),
+    Words(usize),
+}
 
 /// A line, and the byte of it that a page begins with.
 type Start = (usize, usize);
@@ -24,121 +39,155 @@ pub struct Open {
     starts: RefCell<(Option<Rect>, Vec<Start>)>,
 }
 
-const fn style(line: Line<'_>) -> Style {
-    match line {
-        Line::Title(_) => Style::new(Font::Title).bold().lines(u8::MAX),
+/// A piece of a line on a page: which one, its bytes, and where it stands.
+type Piece = (usize, Range<usize>, Rect);
+
+const fn style(kind: Kind) -> Style {
+    match kind {
+        Kind::Title => Style::new(Font::Title).bold().lines(u8::MAX),
         _ => Style::new(Font::Body).lines(u8::MAX),
     }
 }
 
 impl Open {
-    pub fn new(name: String, text: String) -> Self {
-        Self::at(name, text, 0)
-    }
-
-    pub fn at(name: String, text: String, page: usize) -> Self {
+    pub const fn new(name: String, text: String, page: usize) -> Self {
         Self { name, text, page: Cell::new(page), starts: RefCell::new((None, Vec::new())) }
     }
 
-    pub fn place(&self) -> usize {
+    pub fn page(&self) -> usize {
         self.page.get()
     }
 
-    fn pages(&self) -> usize {
+    pub fn pages(&self) -> usize {
         self.starts.borrow().1.len().max(1)
     }
 
-    pub fn turn(&mut self, forward: bool) -> bool {
-        let page = self.page.get();
-        let next = if forward { page + 1 } else { page.wrapping_sub(1) };
-        if next < self.pages() {
-            self.page.set(next);
-        }
-        page != self.page.get()
+    /// Returns whether this is another page.
+    pub fn go(&self, page: usize) -> bool {
+        self.page.replace(page) != page
     }
 
-    /// Returns whether this has changed the note.
-    pub fn touch(&mut self, value: usize) -> bool {
-        if value == NUMBER {
-            self.page.set((self.page.get() + 1) % self.pages());
-            return false;
-        }
-        let is_box = note::lines(&self.text).iter().any(|line| matches!(line, Line::Todo { at, .. } if *at == value));
-        if is_box {
-            self.text = note::toggle(&self.text, value);
-        }
-        is_box
+    /// It is laid out anew when it is drawn.
+    pub fn change(&mut self, text: String) {
+        self.text = text;
+        self.starts.borrow_mut().0 = None;
     }
 
-    pub fn draw(&self, canvas: &mut dyn Canvas, area: Rect) {
-        let lines = note::lines(&self.text);
-        // Every page has room for its number, so that the text does not move when a note gets longer.
-        let text = Rect { height: area.height - sizes::TOUCH, ..area };
-        if self.starts.borrow().0 != Some(text) {
-            let mut starts = Vec::new();
-            let mut next = Some((0, 0));
+    pub fn lines(&self) -> Vec<Line<'_>> {
+        note::lines(&self.text)
+    }
+
+    pub fn touched(&self, value: usize) -> Option<Touched> {
+        let at = value.saturating_sub(LINE) / 2;
+        match value {
+            ADD_TEXT => Some(Touched::AddText),
+            ADD_TODO => Some(Touched::AddTodo),
+            _ if at >= self.lines().len() => None,
+            _ if (value - LINE).is_multiple_of(2) => Some(Touched::Box(at)),
+            _ => Some(Touched::Words(at)),
+        }
+    }
+
+    pub fn label(&self) -> Option<Label> {
+        Label::page(self.page(), self.pages())
+    }
+
+    /// Above what adds to it, which stays in its place on every page.
+    const fn text_area(area: Rect) -> Rect {
+        Rect::new(area.x, area.y, area.width, area.height - sizes::TOUCH - spacing::M)
+    }
+
+    fn pieces(&self, canvas: &mut dyn Canvas, area: Rect) -> Vec<Piece> {
+        let area = Self::text_area(area);
+        let lines = self.lines();
+        if self.starts.borrow().0 != Some(area) {
+            let (mut starts, mut next) = (Vec::new(), Some((0, 0)));
             while let Some(start) = next {
                 starts.push(start);
-                next = lay_out(&lines, start, canvas, text, false);
+                next = lay_out(&lines, start, canvas, area).1;
             }
-            self.page.set(self.page.get().min(starts.len() - 1));
-            *self.starts.borrow_mut() = (Some(text), starts);
+            *self.starts.borrow_mut() = (Some(area), starts);
         }
+        self.page.set(self.page.get().min(self.pages() - 1));
         let start = self.starts.borrow().1[self.page.get()];
-        lay_out(&lines, start, canvas, text, true);
-        if self.pages() > 1 {
-            let number = format!("{} of {}", self.page.get() + 1, self.pages());
-            let style = Style::new(Font::Footnote).centered();
-            let place = Rect { y: text.bottom(), height: sizes::TOUCH, ..area };
-            canvas.touchable(place, NUMBER);
-            let height = canvas.text_height(&number, style, place.width);
-            canvas.text(Rect { y: place.bottom() - height, height, ..place }, &number, style);
+        lay_out(&lines, start, canvas, area).0
+    }
+
+    pub fn draw(&self, canvas: &mut dyn Canvas, area: Rect, is_covered: bool) {
+        let lines = self.lines();
+        for (at, bytes, place) in self.pieces(canvas, area) {
+            let (line, value) = (&lines[at], LINE + 2 * at);
+            let text = &line.text[bytes];
+            if let Kind::Todo { done } = line.kind {
+                Check { title: text, on: done, value, words: Some(value + 1) }.draw(canvas, place);
+            } else {
+                if !is_covered {
+                    canvas.holdable(place, value + 1);
+                }
+                let height = canvas.text_height(text, style(line.kind), place.width).min(place.height);
+                let y = place.y + (place.height - height) / 2;
+                canvas.text(Rect { y, height, ..place }, text, style(line.kind));
+            }
         }
+        let row = Rect { y: area.bottom() - sizes::TOUCH, height: sizes::TOUCH, ..area };
+        for (place, (title, value)) in row.columns(2, spacing::M).zip([("Add Text", ADD_TEXT), ("Add To-do", ADD_TODO)])
+        {
+            Button { title, value }.draw(canvas, place);
+        }
+    }
+
+    /// What can be done with one of its lines, beside that.
+    pub fn draw_options(
+        &self,
+        options: Options,
+        line: usize,
+        canvas: &mut dyn Canvas,
+        screen: Rect,
+        deeds: &[Deed<'_>],
+    ) {
+        let area = paperside_sdk::ui::navigation::window::Window::content(screen);
+        let place = self.pieces(canvas, area).into_iter().find(|(at, _, _)| *at == line);
+        options.draw(canvas, screen, place.map_or(area, |(_, _, place)| place), deeds);
     }
 }
 
-/// Goes through what fits on one page, and draws it if that is asked for. Returns where the next page starts.
-fn lay_out(lines: &[Line<'_>], start: Start, canvas: &mut dyn Canvas, area: Rect, draws: bool) -> Option<Start> {
+/// What fits on one page, and where the next one starts.
+fn lay_out(lines: &[Line<'_>], start: Start, canvas: &mut dyn Canvas, area: Rect) -> (Vec<Piece>, Option<Start>) {
     let (first, mut from) = start;
-    let mut y = area.y;
+    let (mut y, mut pieces) = (area.y, Vec::new());
     for (at, line) in lines.iter().enumerate().skip(first) {
         let left = area.bottom() - y;
-        match *line {
-            Line::Gap => y += if y == area.y { 0 } else { spacing::M },
-            Line::Todo { text, done, at: value } => {
-                let check = Check { title: text, on: done, value };
-                let height = check.height(canvas, area.width);
-                // One that is higher than a whole page is cut off at its end.
-                if height > left && y > area.y {
-                    return Some((at, 0));
-                }
-                if draws {
-                    check.draw(canvas, Rect { y, height: height.min(left), ..area });
-                }
-                y += height;
+        // A finger needs more room than a line of text takes.
+        let around = sizes::FIELD - canvas.text_height("X", style(line.kind), area.width);
+        let end = match line.kind {
+            Kind::Gap => {
+                y += if y == area.y { 0 } else { spacing::S };
+                continue;
             }
-            Line::Title(text) | Line::Text(text) => {
-                let (style, rest) = (style(*line), text[from..].trim_start());
-                let skipped = text.len() - rest.len();
-                let mut end = flow::fit(canvas, rest, style, area.width, left);
-                if end == 0 && y > area.y && !rest.is_empty() {
-                    return Some((at, from));
-                }
-                if end == 0 {
-                    // A single word that is higher than the page, which is cut off.
-                    end = rest.len();
-                }
-                let height = canvas.text_height(&rest[..end], style, area.width).min(left);
-                if draws {
-                    canvas.text(Rect { y, height, ..area }, &rest[..end], style);
-                }
-                if end < rest.len() {
-                    return Some((at, skipped + end));
-                }
-                y += height + if matches!(line, Line::Title(_)) { spacing::M } else { spacing::XS };
+            // One that is higher than a whole page is cut off at its end.
+            Kind::Todo { .. } => line.text.len(),
+            Kind::Title | Kind::Text => {
+                from += line.text[from..].len() - line.text[from..].trim_start().len();
+                let fits = flow::fit(canvas, &line.text[from..], style(line.kind), area.width, left - around);
+                // A single word that is higher than the page is cut off as well.
+                if fits == 0 && y == area.y { line.text.len() } else { from + fits }
             }
+        };
+        let height = if let Kind::Todo { done } = line.kind {
+            Check { title: line.text, on: done, value: 0, words: None }.height(canvas, area.width)
+        } else {
+            canvas.text_height(&line.text[from..end], style(line.kind), area.width) + around
+        };
+        if end == from && !line.text.is_empty() || height > left && y > area.y {
+            return (pieces, Some((at, from)));
         }
+        let height = height.min(left);
+        pieces.push((at, from..end, Rect { y, height, ..area }));
+        if end < line.text.len() {
+            return (pieces, Some((at, end)));
+        }
+        y += height;
         from = 0;
     }
-    None
+    (pieces, None)
 }

@@ -11,7 +11,8 @@ const About = Schema.Struct({
   name: Schema.String,
   summary: Schema.String,
   actions: Schema.optionalKey(Schema.Array(Schema.String)),
-  texts: Schema.optionalKey(Schema.Boolean)
+  texts: Schema.optionalKey(Schema.Boolean),
+  today: Schema.optionalKey(Schema.Boolean)
 })
 
 const Crates = Schema.Struct({

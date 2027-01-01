@@ -9,6 +9,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2d47281998f4d2ec3a63acf067df95af90e24463102b0e318f2bc3a979722cf"
 
 [[package]]
+name = "calendar"
+version = "0.1.0"
+dependencies = [
+ "paperside-sdk",
+ "paperside-ui",
+]
+
+[[package]]
 name = "check"
 version = "0.0.0"
 dependencies = [
@@ -37,7 +45,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "notes"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "paperside-sdk",
  "paperside-ui",
@@ -45,8 +53,8 @@ dependencies = [
 
 [[package]]
 name = "paperside-runtime"
-version = "0.5.0"
-source = "git+https://github.com/andreyantipov/paperside?tag=0.5.0#3e903e72bfbe51667904414c9c37b09ad6bfd0ad"
+version = "0.6.0"
+source = "git+https://github.com/andreyantipov/paperside?tag=0.6.0#e51ce187092aa4e9f4765dbc3d5fa386b69cef90"
 dependencies = [
  "paperside-sdk",
  "paperside-ui",
@@ -56,16 +64,16 @@ dependencies = [
 
 [[package]]
 name = "paperside-sdk"
-version = "0.5.0"
-source = "git+https://github.com/andreyantipov/paperside?tag=0.5.0#3e903e72bfbe51667904414c9c37b09ad6bfd0ad"
+version = "0.6.0"
+source = "git+https://github.com/andreyantipov/paperside?tag=0.6.0#e51ce187092aa4e9f4765dbc3d5fa386b69cef90"
 dependencies = [
  "paperside-ui",
 ]
 
 [[package]]
 name = "paperside-ui"
-version = "0.5.0"
-source = "git+https://github.com/andreyantipov/paperside?tag=0.5.0#3e903e72bfbe51667904414c9c37b09ad6bfd0ad"
+version = "0.6.0"
+source = "git+https://github.com/andreyantipov/paperside?tag=0.6.0#e51ce187092aa4e9f4765dbc3d5fa386b69cef90"
 dependencies = [
  "serde_json",
 ]

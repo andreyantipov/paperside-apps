@@ -1,0 +1,7 @@
+{
+  "id": "calendar",
+  "name": "Calendar",
+  "summary": "A month at a glance, and what you have planned for each day.",
+  "actions": ["Today", "New"],
+  "today": true
+}

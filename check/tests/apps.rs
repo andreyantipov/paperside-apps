@@ -3,24 +3,9 @@
 use std::{fs, path::Path};
 
 use paperside_runtime::{Running, manifest::Manifest};
-use paperside_sdk::System;
+use paperside_sdk::testing::Folder;
 use paperside_sdk::ui::app::Input;
 use paperside_ui::testing::{Page, SCREEN};
-
-struct Empty;
-
-impl System for Empty {
-    fn files(&mut self) -> Vec<String> {
-        Vec::new()
-    }
-    fn read(&mut self, _: &str) -> Option<Vec<u8>> {
-        None
-    }
-    fn write(&mut self, _: &str, _: &[u8]) -> bool {
-        true
-    }
-    fn close(&mut self) {}
-}
 
 #[test]
 fn every_app_starts() {
@@ -33,7 +18,7 @@ fn every_app_starts() {
         let manifest = Manifest::of(&wasm).unwrap_or_else(|| panic!("{} does not say what it is", path.display()));
         let file = format!("{}-{}.wasm", manifest.id, manifest.version);
         assert_eq!(path.file_name().unwrap().to_str(), Some(&*file));
-        let mut app = Running::start(&wasm, Box::new(Empty)).unwrap();
+        let mut app = Running::start(&wasm, Box::new(Folder::default())).unwrap();
         for input in [Input::Changed, Input::Action(0), Input::Next, Input::Confirm, Input::Back] {
             app.input(input).unwrap();
             let page = app.draw(Page::default(), SCREEN).unwrap();
