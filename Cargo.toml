@@ -8,9 +8,9 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
-paperside-runtime = { git = "https://github.com/andreyantipov/paperside", tag = "0.6.0" }
-paperside-sdk = { git = "https://github.com/andreyantipov/paperside", tag = "0.6.0" }
-paperside-ui = { git = "https://github.com/andreyantipov/paperside", tag = "0.6.0" }
+paperside-runtime = { git = "https://github.com/andreyantipov/paperside", tag = "0.7.0" }
+paperside-sdk = { git = "https://github.com/andreyantipov/paperside", tag = "0.7.0" }
+paperside-ui = { git = "https://github.com/andreyantipov/paperside", tag = "0.7.0" }
 
 [profile.release]
 opt-level = "s"

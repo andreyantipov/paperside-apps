@@ -15,8 +15,8 @@ under Apps and brings them to Picco. They are released here, apart from the firm
 - It is built to one `.wasm` file. `app.json` and `icon.txt` are in a section of that file, so nothing else belongs to it.
 - It sees the files of its own folder and nothing else: no network, no books and no settings. With `"texts": true` the
   iPhone keeps a copy of its `.txt` files, to read them there and to bring them back to a new card.
-- It looks like every other app: `Window` with the step back, a title and one action, `Rows` for a list, `Options` for a
-  long touch. They come from `paperside-ui`, and so do the gestures.
+- It looks like every other app: its name is in the status bar, `Window` has a title, one action and a menu. `Rows` are for
+  a list, `Options` for a long touch. They come from `paperside-ui`, and so do the gestures.
 - `System::ask` opens the keyboard of Picco, and `Input::Typed` says that `System::typed` has the text.
 
 `app.json`:
@@ -31,6 +31,9 @@ under Apps and brings them to Picco. They are released here, apart from the firm
 | `today`   | Whether its icon is the day of today, as on a calendar                        |
 
 The version is the one in `Cargo.toml`.
+
+`icon.txt` is 39 rows of 39 letters, in which `#` is black. It fills its plate: a black head from side to side, and below
+it one sign. A test looks at that.
 
 ## Build
 

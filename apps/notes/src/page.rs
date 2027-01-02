@@ -8,7 +8,7 @@ use paperside_sdk::ui::canvas::{Canvas, Font, Rect, Style};
 use paperside_sdk::ui::collection::options::{Deed, Options};
 use paperside_sdk::ui::input::{button::Button, check::Check};
 use paperside_sdk::ui::layout::flow;
-use paperside_sdk::ui::navigation::window::Label;
+use paperside_sdk::ui::navigation::window::{Label, Window};
 use paperside_sdk::ui::tokens::{sizes, spacing};
 
 use crate::note::{self, Kind, Line};
@@ -145,7 +145,7 @@ impl Open {
         screen: Rect,
         deeds: &[Deed<'_>],
     ) {
-        let area = paperside_sdk::ui::navigation::window::Window::content(screen);
+        let area = Window::new(crate::ALL).content(screen);
         let place = self.pieces(canvas, area).into_iter().find(|(at, _, _)| *at == line);
         options.draw(canvas, screen, place.map_or(area, |(_, _, place)| place), deeds);
     }

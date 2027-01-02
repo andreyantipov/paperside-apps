@@ -5,7 +5,7 @@ use std::{fs, path::Path};
 use paperside_runtime::{Running, manifest::Manifest};
 use paperside_sdk::testing::Folder;
 use paperside_sdk::ui::app::Input;
-use paperside_ui::testing::{Page, SCREEN};
+use paperside_ui::testing::{Page, SCREEN, problems_of_icon};
 
 #[test]
 fn every_app_starts() {
@@ -24,5 +24,15 @@ fn every_app_starts() {
             let page = app.draw(Page::default(), SCREEN).unwrap();
             assert_eq!(page.problems(), [""; 0], "{file} after {input:?}");
         }
+    }
+}
+
+#[test]
+fn every_icon_fills_its_plate() {
+    for (name, icon) in [
+        ("calendar", include_str!("../../apps/calendar/icon.txt")),
+        ("notes", include_str!("../../apps/notes/icon.txt")),
+    ] {
+        assert_eq!(problems_of_icon(icon), [""; 0], "{name}");
     }
 }

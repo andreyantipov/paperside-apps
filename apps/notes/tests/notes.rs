@@ -107,7 +107,7 @@ fn a_list_is_written_on_picco() {
 fn a_note_is_deleted_after_a_question() {
     let mut folder = folder(&["Old\nlong ago", SHOPPING]);
     let mut notes = Notes::new(&mut folder);
-    assert_eq!(draw(&notes).texts, ["Shopping", "For Sunday", "Old", "long ago", "Notes"]);
+    assert_eq!(draw(&notes).texts, ["Shopping", "For Sunday", "Old", "long ago", "All Notes"]);
     hold(&mut notes, "Old", &mut folder);
     tap(&mut notes, "Delete", &mut folder);
     tap(&mut notes, "Cancel", &mut folder);
@@ -116,7 +116,7 @@ fn a_note_is_deleted_after_a_question() {
     tap(&mut notes, "Delete", &mut folder);
     tap(&mut notes, "Delete", &mut folder);
     assert_eq!(folder.files(), ["20270101-000001.txt"]);
-    assert_eq!(draw(&notes).texts, ["Shopping", "For Sunday", "Notes"]);
+    assert_eq!(draw(&notes).texts, ["Shopping", "For Sunday", "All Notes"]);
 
     // The same in the note, whose menu hangs from the window.
     tap(&mut notes, "Shopping", &mut folder);
@@ -187,7 +187,7 @@ fn a_long_note_has_pages_and_loses_no_word() {
     }
     let pages = seen.iter().filter(|text| text.contains(" of ")).count();
     assert!(pages > 2, "{pages}");
-    seen.retain(|text| !text.contains(" of ") && !["Notes", "Add Text", "Add To-do"].contains(&text.as_str()));
+    seen.retain(|text| !text.contains(" of ") && !["All Notes", "Add Text", "Add To-do"].contains(&text.as_str()));
     let all = seen.join(" ");
     assert_eq!(all.split_whitespace().skip(1).take(1500).collect::<Vec<_>>(), words);
     assert!(all.contains("Last"));

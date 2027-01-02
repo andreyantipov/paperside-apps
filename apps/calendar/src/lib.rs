@@ -186,7 +186,7 @@ impl Program for Calendar {
                 at.is_some()
             }
             Input::Changed => self.choose(self.chosen, system),
-            Input::Back | Input::Typed => false,
+            Input::Back | Input::Typed | Input::Menu(_) => false,
         }
     }
 }
@@ -208,11 +208,11 @@ impl Calendar {
 impl Content for Calendar {
     fn window(&self) -> Window {
         let Some(today) = self.today else {
-            return Window::new("Calendar");
+            return Window::default();
         };
         let label = (self.chosen != today).then(|| Label { text: "Today".into(), value: TODAY });
         let title = format!("{} {}", self.chosen.month_name(), self.chosen.year);
-        Window { action: Some((Icon::Plus, ADD)), label, covered: self.options.is_some(), ..Window::new(title) }
+        Window { action: Some((Icon::Plus, ADD)), label, covered: self.options.is_some(), ..Window::first(title) }
     }
 
     fn draw(&self, canvas: &mut dyn Canvas, area: Rect) {
@@ -243,7 +243,7 @@ impl Content for Calendar {
 
     fn draw_over(&self, canvas: &mut dyn Canvas, screen: Rect) {
         if let Some((at, options)) = self.options {
-            options.draw(canvas, screen, self.place(at, Window::content(screen)), &DELETE);
+            options.draw(canvas, screen, self.place(at, self.window().content(screen)), &DELETE);
         }
     }
 }

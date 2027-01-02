@@ -17,6 +17,8 @@ use page::{Open, Touched};
 const ROWS: usize = 8;
 /// What a touch on the list means. The notes follow.
 const NOTE: usize = 1;
+/// Above the list, and on the step back to it. The name of the app is in the status bar.
+pub const ALL: &str = "All Notes";
 /// The action in the window. Lower numbers belong to what is in it.
 const ACTION: usize = 0x7000;
 
@@ -289,11 +291,11 @@ impl Program for Notes {
 
 impl Content for Notes {
     fn window(&self) -> Window {
-        let (icon, label) = match &self.open {
-            Some(open) => (Icon::More, open.label()),
-            None => (Icon::Plus, self.rows.label()),
+        let (icon, label, window) = match &self.open {
+            Some(open) => (Icon::More, open.label(), Window::new(ALL)),
+            None => (Icon::Plus, self.rows.label(), Window::first(ALL)),
         };
-        Window { action: Some((icon, ACTION)), label, covered: self.options.is_some(), ..Window::new("Notes") }
+        Window { action: Some((icon, ACTION)), label, covered: self.options.is_some(), ..window }
     }
 
     fn draw(&self, canvas: &mut dyn Canvas, area: Rect) {
@@ -317,7 +319,7 @@ impl Content for Notes {
             (Some((About::Title, options)), Some(open)) => open.draw_options(options, 0, canvas, screen, &DELETE),
             (Some((_, options)), Some(_)) => options.draw(canvas, screen, Window::action_place(screen), &DELETE),
             (Some((About::Note(at), options)), None) => {
-                options.draw(canvas, screen, self.place(at, Window::content(screen)), &DELETE);
+                options.draw(canvas, screen, self.place(at, self.window().content(screen)), &DELETE);
             }
             _ => {}
         }
